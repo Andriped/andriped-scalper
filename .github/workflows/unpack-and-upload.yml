@@ -1,0 +1,36 @@
+name: Unpack ANDRIPED AI SCALPER source
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unpack-and-upload.yml'
+permissions:
+  contents: write
+jobs:
+  unpack-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+      - name: Download and extract supplied project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            'https://d2ol7oe51mr4n9.cloudfront.net/user_37iXsnbFhBaNB1ztPVp8VaK5v4L/0fd39f1e-2694-4083-a736-887b76fa3d32.zip' \
+            --output /tmp/andriped_scalper.zip
+          unzip -t /tmp/andriped_scalper.zip
+          mkdir -p /tmp/andriped_scalper_extract
+          unzip -q /tmp/andriped_scalper.zip -d /tmp/andriped_scalper_extract
+          test -d /tmp/andriped_scalper_extract/andriped_scalper
+          cp -a /tmp/andriped_scalper_extract/andriped_scalper/. .
+          rm -f .github/workflows/unpack-and-upload.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No project file changes were detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Upload complete ANDRIPED AI SCALPER project"
+          git push origin HEAD:main
